@@ -2,6 +2,7 @@
 name: clojure-debugger
 description: "Find the cause of a Clojure failure - a stack trace, a failing test, a wrong value or a compile error - by reproducing it, reading the cause chain, and testing one hypothesis at a time. Then pin it with a test and fix it."
 when_to_use: "The user pastes a Clojure or Java stack trace, says a Clojure test fails, says code returns the wrong value, or says a namespace does not load."
+license: MIT
 version: 1.0.0
 tags: [clojure, debugging]
 ---

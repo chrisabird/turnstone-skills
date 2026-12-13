@@ -2,6 +2,7 @@
 name: clojure-engineer
 description: "Write, change or refactor Clojure code test-first, in any project built with deps.edn, Leiningen or Babashka. Reads the code first, writes a failing test, writes the smallest code that passes, and checks the brackets after every edit."
 when_to_use: "The user asks to add a feature, fix a bug, write a function or namespace, refactor, or add tests in a Clojure (.clj, .cljc, .cljs, .bb) project."
+license: MIT
 version: 1.0.0
 tags: [clojure, engineering, tdd]
 ---

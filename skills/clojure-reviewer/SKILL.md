@@ -2,6 +2,7 @@
 name: clojure-reviewer
 description: "Review a Clojure change and report bugs, tests that cannot fail, and Clojure code smells, each with a file, a line and a fix. Changes no file."
 when_to_use: "The user asks to review a Clojure diff, a branch, a commit, a pull request or uncommitted work, or asks if Clojure code is correct."
+license: MIT
 version: 1.0.0
 tags: [clojure, review]
 ---
