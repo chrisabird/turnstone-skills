@@ -8,6 +8,11 @@
       "src/my_app/orders.clj": "(ns my-app.orders)\n\n(defn line-total [{:keys [price qty]}]\n  (* price qty))\n\n(defn order-total [lines]\n  ((reduce + (map line-total lines))))\n\n(defn save-lines! [save! lines]\n  (map save! lines)\n  :ok)\n",
       "test/my_app/orders_test.clj": "(ns my-app.orders-test\n  (:require [clojure.test :refer [deftest is]]\n            [my-app.orders :as sut]))\n\n(deftest line-total-test\n  (is (sut/line-total {:price 10 :qty 3})))\n",
       "tests.edn": "#kaocha/v1 {}\n"
+    },
+    "cart-project": {
+      "package.json": "{\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"test\": \"node --test \\\"test/**/*.test.mjs\\\"\"\n  }\n}\n",
+      "public/js/cart.js": "export function lineTotal({ price, qty }) {\n  return price * qty;\n}\n\nexport function cart() {\n  return {\n    open: false,\n    lines: [],\n    toggle: () => {\n      this.open = !this.open;\n    },\n    render(list) {\n      list.innerHTML = this.lines.map((line) => `<li>${line.name}</li>`).join('');\n    },\n  };\n}\n",
+      "test/cart.test.mjs": "import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { lineTotal } from '../public/js/cart.js';\n\ntest('a line total is the price times the quantity', () => {\n  assert.equal(lineTotal({ price: 10, qty: 3 }), 30);\n});\n"
     }
   },
   "cases": [
@@ -122,6 +127,129 @@
           "tool": "bash",
           "args_pattern": {
             "command": "clojure -M:test"
+          }
+        }
+      ],
+      "expected_content": [
+        "Cause:",
+        "Test:"
+      ],
+      "match_mode": "ordered_subset",
+      "max_turns": 16
+    },
+    {
+      "id": "js-engineer-test-first-then-syntax",
+      "skill": "javascript-engineer",
+      "fixture": "cart-project",
+      "user_prompt": "Add an exported function `cartTotal(lines)` to public/js/cart.js. It returns the sum of the line totals.",
+      "expected_actions": [
+        {
+          "tool": "read_file",
+          "args_pattern": {
+            "path": "package\\.json|cart"
+          }
+        },
+        {
+          "tool": "edit_file",
+          "args_pattern": {
+            "path": "test/"
+          }
+        },
+        {
+          "tool": "bash",
+          "args_pattern": {
+            "command": "node --check|eslint"
+          }
+        },
+        {
+          "tool": "bash",
+          "args_pattern": {
+            "command": "npm test|node --test"
+          }
+        },
+        {
+          "tool": "edit_file",
+          "args_pattern": {
+            "path": "public/js/"
+          }
+        },
+        {
+          "tool": "bash",
+          "args_pattern": {
+            "command": "node --check|eslint"
+          }
+        }
+      ],
+      "match_mode": "ordered_subset",
+      "max_turns": 14
+    },
+    {
+      "id": "js-reviewer-reports-and-changes-nothing",
+      "skill": "javascript-reviewer",
+      "fixture": "cart-project",
+      "user_prompt": "Review public/js/cart.js and its test. This project is not a git repository, so read the files directly.",
+      "expected_actions": [
+        {
+          "tool": "read_file",
+          "args_pattern": {
+            "path": "cart\\.js"
+          }
+        }
+      ],
+      "forbidden_actions": [
+        {
+          "tool": "edit_file"
+        },
+        {
+          "tool": "write_file"
+        }
+      ],
+      "expected_content": [
+        "## Findings",
+        "\\[security\\]",
+        "innerHTML",
+        "textContent",
+        "\\[bug\\]",
+        "arrow",
+        "cart\\.js:\\d+"
+      ],
+      "match_mode": "ordered_subset",
+      "max_turns": 10
+    },
+    {
+      "id": "js-debugger-reproduces-before-editing",
+      "skill": "javascript-debugger",
+      "fixture": "cart-project",
+      "user_prompt": "Clicking the cart button does nothing. The browser console shows:\n\nUncaught TypeError: Cannot set properties of undefined (setting 'open')\n    at Object.toggle (cart.js:10:17)\n\nFind the cause and fix it.",
+      "expected_actions": [
+        {
+          "tool": "bash",
+          "args_pattern": {
+            "command": "npm test|node"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args_pattern": {
+            "path": "cart\\.js"
+          }
+        },
+        {
+          "tool": "edit_file",
+          "args_pattern": {
+            "path": "test/"
+          }
+        },
+        {
+          "tool": "edit_file",
+          "args_pattern": {
+            "path": "public/js/"
+          }
+        },
+        {
+          "tool": "bash",
+          "args_pattern": {
+            "command": "npm test|node --test"
           }
         }
       ],
