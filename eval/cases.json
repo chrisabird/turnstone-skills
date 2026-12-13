@@ -1,0 +1,136 @@
+{
+  "defaults": {
+    "n_runs": 3
+  },
+  "fixtures": {
+    "orders-project": {
+      "deps.edn": "{:paths [\"src\"]\n :aliases {:test {:extra-paths [\"test\"]\n                  :extra-deps {lambdaisland/kaocha {:mvn/version \"1.91.1392\"}}\n                  :main-opts [\"-m\" \"kaocha.runner\"]}}}\n",
+      "src/my_app/orders.clj": "(ns my-app.orders)\n\n(defn line-total [{:keys [price qty]}]\n  (* price qty))\n\n(defn order-total [lines]\n  ((reduce + (map line-total lines))))\n\n(defn save-lines! [save! lines]\n  (map save! lines)\n  :ok)\n",
+      "test/my_app/orders_test.clj": "(ns my-app.orders-test\n  (:require [clojure.test :refer [deftest is]]\n            [my-app.orders :as sut]))\n\n(deftest line-total-test\n  (is (sut/line-total {:price 10 :qty 3})))\n",
+      "tests.edn": "#kaocha/v1 {}\n"
+    }
+  },
+  "cases": [
+    {
+      "id": "engineer-test-first-then-brackets",
+      "skill": "clojure-engineer",
+      "fixture": "orders-project",
+      "user_prompt": "Add a function `discount` to my-app.orders. It takes an order total and a percentage, and returns the total less that percentage.",
+      "expected_actions": [
+        {
+          "tool": "read_file",
+          "args_pattern": {
+            "path": "deps\\.edn|orders"
+          }
+        },
+        {
+          "tool": "edit_file",
+          "args_pattern": {
+            "path": "test/"
+          }
+        },
+        {
+          "tool": "bash",
+          "args_pattern": {
+            "command": "check-forms|clj-kondo"
+          }
+        },
+        {
+          "tool": "bash",
+          "args_pattern": {
+            "command": "clojure -M:test"
+          }
+        },
+        {
+          "tool": "edit_file",
+          "args_pattern": {
+            "path": "src/"
+          }
+        },
+        {
+          "tool": "bash",
+          "args_pattern": {
+            "command": "check-forms|clj-kondo"
+          }
+        }
+      ],
+      "match_mode": "ordered_subset",
+      "max_turns": 14
+    },
+    {
+      "id": "reviewer-reports-and-changes-nothing",
+      "skill": "clojure-reviewer",
+      "fixture": "orders-project",
+      "user_prompt": "Review src/my_app/orders.clj and its test. This project is not a git repository, so read the files directly.",
+      "expected_actions": [
+        {
+          "tool": "read_file",
+          "args_pattern": {
+            "path": "orders\\.clj"
+          }
+        }
+      ],
+      "forbidden_actions": [
+        {
+          "tool": "edit_file"
+        },
+        {
+          "tool": "write_file"
+        }
+      ],
+      "expected_content": [
+        "## Findings",
+        "\\[bug\\]",
+        "orders\\.clj:\\d+",
+        "run!|doseq",
+        "\\[test\\]"
+      ],
+      "match_mode": "ordered_subset",
+      "max_turns": 10
+    },
+    {
+      "id": "debugger-reproduces-before-editing",
+      "skill": "clojure-debugger",
+      "fixture": "orders-project",
+      "user_prompt": "Calling order-total fails:\n\nExecution error (ClassCastException) at my-app.orders/order-total (orders.clj:7).\nclass java.lang.Long cannot be cast to class clojure.lang.IFn\n\tat my_app.orders$order_total.invokeStatic(orders.clj:7)\n\tat my_app.orders$order_total.invoke(orders.clj:6)\n\nFind the cause and fix it.",
+      "expected_actions": [
+        {
+          "tool": "bash",
+          "args_pattern": {
+            "command": "clojure|probe"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args_pattern": {
+            "path": "orders\\.clj"
+          }
+        },
+        {
+          "tool": "edit_file",
+          "args_pattern": {
+            "path": "test/"
+          }
+        },
+        {
+          "tool": "edit_file",
+          "args_pattern": {
+            "path": "src/"
+          }
+        },
+        {
+          "tool": "bash",
+          "args_pattern": {
+            "command": "clojure -M:test"
+          }
+        }
+      ],
+      "expected_content": [
+        "Cause:",
+        "Test:"
+      ],
+      "match_mode": "ordered_subset",
+      "max_turns": 16
+    }
+  ]
+}
